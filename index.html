@@ -41,7 +41,14 @@ main.show{display:block;animation:fade .9s ease}
 .detail{background:#fcf5f7;border:1px solid #efdee3;border-radius:14px;padding:16px}
 .detail small{display:block;color:#9b7885;margin-bottom:5px}
 .detail strong{font-size:19px}
-.countdown{font-size:19px;color:#986477;margin:18px 0}
+.countdown-label{text-align:center;font-size:15px;color:#8d6d79;margin:22px 0 0}
+.countdown{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.countdown .unit{min-width:74px;padding:12px 8px;background:#fff8fa;border:1px solid #e6cdd6;border-radius:14px;box-shadow:0 6px 18px #8e617014}
+.countdown b{display:block;font-family:"Amiri",serif;font-size:27px;line-height:1.15;color:#9e687b;font-variant-numeric:tabular-nums}
+.countdown small{display:block;font-size:12px;color:#8d6d79;margin-top:3px}
+.countdown .unit.tick b{animation:pop .45s ease}
+@keyframes pop{50%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){.countdown .unit.tick b{animation:none}}
 .henna{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;text-align:right}
 .henna article{padding:16px;background:#fff8fa;border-right:3px solid #c18a9b;border-radius:10px;line-height:1.9}
 .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0}
@@ -87,7 +94,8 @@ main.show{display:block;animation:fade .9s ease}
     <div class="detail"><small>🕕 الساعة</small><strong>6:00 مساءً</strong></div>
     <div class="detail"><small>🏛️ مكان الاحتفال</small><strong>قاعة جومانا</strong></div>
    </div>
-   <div class="countdown" id="countdown">ننتظركم بكل الحب ❤️</div>
+   <div class="countdown-label">باقي على فرحتنا</div>
+   <div class="countdown" id="countdown"></div>
    <div class="actions">
     <button id="calendarBtn">أضف الموعد إلى التقويم 🗓️</button>
     <a id="mapLink" href="https://maps.app.goo.gl/V3jwoAEqjN9Ur3mTA" target="_blank" rel="noopener">عرض الموقع على الخريطة 📍</a>
@@ -112,13 +120,23 @@ openBtn.addEventListener('click',()=>{
  window.scrollTo(0,0);
 });
 const eventDate=new Date('2027-01-01T18:00:00+02:00');
+const cdEl=document.getElementById('countdown');
+const cdLabel=document.querySelector('.countdown-label');
+const p2=n=>String(n).padStart(2,'0');
 function tick(){
- const diff=eventDate-new Date(), el=document.getElementById('countdown');
- if(diff<=0){el.textContent='نورتونا، ربنا يتمم فرحتنا ❤️';return}
- const d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000);
- el.textContent=`باقي على فرحتنا ${d} يوم و${h} ساعة و${m} دقيقة`;
+ const diff=eventDate-new Date();
+ if(diff<=0){
+  cdLabel.textContent='نورتونا، ربنا يتمم فرحتنا ❤️';
+  cdEl.innerHTML='';
+  return;
+ }
+ const total=Math.floor(diff/1000);
+ const d=Math.floor(total/86400),h=Math.floor(total%86400/3600),m=Math.floor(total%3600/60),sec=total%60;
+ const units=[[d,'يوم'],[p2(h),'ساعة'],[p2(m),'دقيقة'],[p2(sec),'ثانية']];
+ cdEl.innerHTML=units.map((u,i)=>`<div class="unit${i===3?' tick':''}"><b>${u[0]}</b><small>${u[1]}</small></div>`).join('');
 }
-tick();setInterval(tick,60000);
+tick();
+setInterval(tick,1000);
 document.getElementById('calendarBtn').addEventListener('click',()=>{
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//AR','BEGIN:VEVENT','UID:wedding-abdulrahman-omima-20270101@example.com','DTSTAMP:20261227T170000Z','DTSTART:20270101T160000Z','DTEND:20270101T190000Z','SUMMARY:زفاف د/ عبدالرحمن ود/ أميمة','LOCATION:قاعة جومانا','DESCRIPTION:نتشرف بحضوركم ومشاركتنا فرحتنا','END:VEVENT','END:VCALENDAR'].join('\r\n');
  const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
